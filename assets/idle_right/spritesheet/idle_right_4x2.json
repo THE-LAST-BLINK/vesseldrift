@@ -1,0 +1,207 @@
+{
+  "frames": {
+    "idle_right_01.png": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 688,
+        "h": 1024
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 688,
+        "h": 1024
+      },
+      "sourceSize": {
+        "w": 688,
+        "h": 1024
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "idle_right_02.png": {
+      "frame": {
+        "x": 688,
+        "y": 0,
+        "w": 688,
+        "h": 1024
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 688,
+        "h": 1024
+      },
+      "sourceSize": {
+        "w": 688,
+        "h": 1024
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "idle_right_03.png": {
+      "frame": {
+        "x": 1376,
+        "y": 0,
+        "w": 688,
+        "h": 1024
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 688,
+        "h": 1024
+      },
+      "sourceSize": {
+        "w": 688,
+        "h": 1024
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "idle_right_04.png": {
+      "frame": {
+        "x": 2064,
+        "y": 0,
+        "w": 688,
+        "h": 1024
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 688,
+        "h": 1024
+      },
+      "sourceSize": {
+        "w": 688,
+        "h": 1024
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "idle_right_05.png": {
+      "frame": {
+        "x": 0,
+        "y": 1024,
+        "w": 688,
+        "h": 1024
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 688,
+        "h": 1024
+      },
+      "sourceSize": {
+        "w": 688,
+        "h": 1024
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "idle_right_06.png": {
+      "frame": {
+        "x": 688,
+        "y": 1024,
+        "w": 688,
+        "h": 1024
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 688,
+        "h": 1024
+      },
+      "sourceSize": {
+        "w": 688,
+        "h": 1024
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "idle_right_07.png": {
+      "frame": {
+        "x": 1376,
+        "y": 1024,
+        "w": 688,
+        "h": 1024
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 688,
+        "h": 1024
+      },
+      "sourceSize": {
+        "w": 688,
+        "h": 1024
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "idle_right_08.png": {
+      "frame": {
+        "x": 2064,
+        "y": 1024,
+        "w": 688,
+        "h": 1024
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 688,
+        "h": 1024
+      },
+      "sourceSize": {
+        "w": 688,
+        "h": 1024
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    }
+  },
+  "meta": {
+    "app": "SpritePacker",
+    "version": "1.0",
+    "image": "idle_right_4x2.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 2752,
+      "h": 2048
+    },
+    "scale": "1"
+  }
+}

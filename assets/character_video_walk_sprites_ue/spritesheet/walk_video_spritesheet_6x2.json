@@ -1,0 +1,303 @@
+{
+  "frames": {
+    "walk_video_01.png": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 496,
+        "h": 992
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 496,
+        "h": 992
+      },
+      "sourceSize": {
+        "w": 496,
+        "h": 992
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "walk_video_02.png": {
+      "frame": {
+        "x": 496,
+        "y": 0,
+        "w": 496,
+        "h": 992
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 496,
+        "h": 992
+      },
+      "sourceSize": {
+        "w": 496,
+        "h": 992
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "walk_video_03.png": {
+      "frame": {
+        "x": 992,
+        "y": 0,
+        "w": 496,
+        "h": 992
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 496,
+        "h": 992
+      },
+      "sourceSize": {
+        "w": 496,
+        "h": 992
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "walk_video_04.png": {
+      "frame": {
+        "x": 1488,
+        "y": 0,
+        "w": 496,
+        "h": 992
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 496,
+        "h": 992
+      },
+      "sourceSize": {
+        "w": 496,
+        "h": 992
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "walk_video_05.png": {
+      "frame": {
+        "x": 1984,
+        "y": 0,
+        "w": 496,
+        "h": 992
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 496,
+        "h": 992
+      },
+      "sourceSize": {
+        "w": 496,
+        "h": 992
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "walk_video_06.png": {
+      "frame": {
+        "x": 2480,
+        "y": 0,
+        "w": 496,
+        "h": 992
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 496,
+        "h": 992
+      },
+      "sourceSize": {
+        "w": 496,
+        "h": 992
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "walk_video_07.png": {
+      "frame": {
+        "x": 0,
+        "y": 992,
+        "w": 496,
+        "h": 992
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 496,
+        "h": 992
+      },
+      "sourceSize": {
+        "w": 496,
+        "h": 992
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "walk_video_08.png": {
+      "frame": {
+        "x": 496,
+        "y": 992,
+        "w": 496,
+        "h": 992
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 496,
+        "h": 992
+      },
+      "sourceSize": {
+        "w": 496,
+        "h": 992
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "walk_video_09.png": {
+      "frame": {
+        "x": 992,
+        "y": 992,
+        "w": 496,
+        "h": 992
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 496,
+        "h": 992
+      },
+      "sourceSize": {
+        "w": 496,
+        "h": 992
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "walk_video_10.png": {
+      "frame": {
+        "x": 1488,
+        "y": 992,
+        "w": 496,
+        "h": 992
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 496,
+        "h": 992
+      },
+      "sourceSize": {
+        "w": 496,
+        "h": 992
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "walk_video_11.png": {
+      "frame": {
+        "x": 1984,
+        "y": 992,
+        "w": 496,
+        "h": 992
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 496,
+        "h": 992
+      },
+      "sourceSize": {
+        "w": 496,
+        "h": 992
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "walk_video_12.png": {
+      "frame": {
+        "x": 2480,
+        "y": 992,
+        "w": 496,
+        "h": 992
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 496,
+        "h": 992
+      },
+      "sourceSize": {
+        "w": 496,
+        "h": 992
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    }
+  },
+  "meta": {
+    "app": "SpritePacker",
+    "version": "1.0",
+    "image": "walk_video_spritesheet_6x2.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 2976,
+      "h": 1984
+    },
+    "scale": "1"
+  }
+}

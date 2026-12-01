@@ -1,0 +1,17 @@
+Unreal Engine (Paper2D) Video-Extracted Walk Sprites
+====================================================
+
+Extracted 12 evenly spaced frames from one complete loopable walk cycle
+(frames 0..33 at step 3 of the 24 FPS video) with green background removed,
+no watermark, and uniform bottom-center alignment (496 x 992 px).
+
+Included:
+1. individual_sprites/ (walk_video_01.png - walk_video_12.png)
+2. spritesheet/ (walk_video_spritesheet_6x2.png + .json, 6 columns x 2 rows)
+
+Quick UE4 / UE5 Paper2D Import:
+- Drag individual PNGs into Content Browser (or Extract Sprites in Grid mode
+  with Cell Width = 496, Cell Height = 992, 6 cols x 2 rows).
+- Right-click textures -> Sprite Actions -> Apply Paper2D Texture Settings.
+- Right-click -> Sprite Actions -> Create Sprite -> Select all 12 -> Create Flipbook.
+- Recommended Flipbook speed: 8-12 FPS.
