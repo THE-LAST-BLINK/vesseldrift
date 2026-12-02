@@ -2,25 +2,29 @@
 """
 Video-to-Unreal Engine (Paper2D) Sprite Converter
 =================================================
-Converts green-screen character animation videos (e.g. from Google Flow)
-into transparent, bottom-aligned individual PNG sprites, uniform sprite sheets
-(+ TexturePacker JSON), and a ready-to-import Unreal Engine ZIP package.
+Removes ONLY the chroma-key green background from animation videos (e.g. Google Flow)
+and keeps every remaining pixel, VFX of any color (blue, yellow, red, purple, white),
+and spatial motion in its exact original position in the frame.
+
+Automatically detects whether a video is a seamless loop (e.g. walk/run/idle) or a
+one-shot action (e.g. casting ability, jump, hit) so you don't need extra flags.
 
 Requirements:
     pip install opencv-python pillow numpy scipy
 
 Usage Examples:
-    # Convert a single video (auto-detects loop, outputs 12 frames)
-    python video_to_ue_sprites.py walk.mp4
+    # Auto-detects loop vs one-shot, removes green background only
+    python video_to_ue_sprites.py your_video.mp4
 
-    # Convert multiple videos into one unified UE pack with matching cell sizes
+    # Force one-shot (full video) or loop mode if needed
+    python video_to_ue_sprites.py ability.mp4 --one-shot --frames 12
+    python video_to_ue_sprites.py walk.mp4 --loop --frames 12
+
+    # Optional: trim shared empty transparent borders across all frames (preserves all motion)
+    python video_to_ue_sprites.py run.mp4 --trim
+
+    # Convert multiple videos into one UE pack
     python video_to_ue_sprites.py run.mp4 walk_down.mp4 walk_up.mp4 idle.mp4
-
-    # Convert all .mp4 files in a folder with 8 frames for idle
-    python video_to_ue_sprites.py --input-dir ./videos --frames 12
-
-    # Specify custom frame counts per video (name=count)
-    python video_to_ue_sprites.py run.mp4 idle.mp4 --frames 12 --override idle=8
 """
 
 import argparse
@@ -42,15 +46,23 @@ def sanitize_name(filename: str) -> str:
     return stem or "animation"
 
 
-def detect_loop_end(frames: list[np.ndarray], min_frame: int = 15, max_frame: int | None = None) -> int:
-    """Find the frame index after `min_frame` that best matches frame 0 for a seamless loop."""
+def detect_loop_end(
+    frames: list[np.ndarray],
+    min_frame: int = 15,
+    max_frame: int | None = None,
+    loop_mae_threshold: float = 9.0,
+) -> tuple[int, bool]:
+    """
+    Find the frame index after `min_frame` that best matches frame 0.
+    Returns (end_idx, is_loop). If no frame matches frame 0 within `loop_mae_threshold`,
+    treats the video as a one-shot animation and returns (len(frames) - 1, False).
+    """
     n = len(frames)
     if n <= min_frame + 2:
-        return n - 1
+        return n - 1, False
 
     hi = min(n - 1, max_frame) if max_frame else n - 1
     h, w = frames[0].shape[:2]
-    # Focus comparison on the central 60% of the frame to ignore corner watermarks
     y1, y2 = int(h * 0.1), int(h * 0.9)
     x1, x2 = int(w * 0.2), int(w * 0.8)
     f0 = frames[0][y1:y2, x1:x2].astype(np.float32)
@@ -63,29 +75,44 @@ def detect_loop_end(frames: list[np.ndarray], min_frame: int = 15, max_frame: in
         if mae < best_mae:
             best_mae = mae
             best_idx = i
-    return best_idx
+
+    if best_mae > loop_mae_threshold:
+        return n - 1, False
+    return best_idx, True
 
 
 def remove_green_bg_bgr(
     bgr: np.ndarray,
-    green_threshold: float = 45.0,
-    min_green_val: float = 80.0,
+    green_threshold: float = 55.0,
+    min_saturation: int = 120,
+    min_value: int = 110,
     mask_bottom_right_watermark: bool = True,
 ) -> np.ndarray:
-    """Chroma-key green background with 2px edge alpha-matting and green despill."""
+    """
+    Color-agnostic HSV + RGB green-screen removal:
+    Removes only true chroma-key green background while preserving all character
+    colors and VFX of any hue (blue, cyan, yellow, gold, red, purple, white glow).
+    """
+    hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
+    h_ch, s_ch, v_ch = hsv[:, :, 0], hsv[:, :, 1], hsv[:, :, 2]
+
     rgb = bgr[:, :, ::-1].astype(np.float32)
     r, g, b = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]
     max_rb = np.maximum(r, b)
     green_excess = g - max_rb
 
-    bg_core = (green_excess > green_threshold) & (g > min_green_val)
+    is_green_hue = (h_ch >= 45) & (h_ch <= 76)
+    bg_core = (
+        is_green_hue
+        & (s_ch >= min_saturation)
+        & (v_ch >= min_value)
+        & (green_excess > green_threshold)
+    )
 
-    # Optionally suppress the small bottom-right AI watermark area
     if mask_bottom_right_watermark:
-        h, w = bg_core.shape
-        bg_core[int(h * 0.80) :, int(w * 0.85) :] = True
+        fh, fw = bg_core.shape
+        bg_core[int(fh * 0.88) :, int(fw * 0.92) :] = True
 
-    # Preserve tiny interior highlights (e.g. goggle reflections) that aren't true green screen
     labeled, num_features = ndimage.label(bg_core)
     keep_fg = np.zeros_like(bg_core)
     for i in range(1, num_features + 1):
@@ -94,14 +121,14 @@ def remove_green_bg_bgr(
             keep_fg |= comp
     bg_mask = bg_core & (~keep_fg)
 
-    # 2px dilation for edge anti-aliasing and despill
     bg_dilated = ndimage.binary_dilation(bg_mask, iterations=2)
-    edge_zone = bg_dilated & (~bg_mask)
+    edge_green_hue = (h_ch >= 42) & (h_ch <= 79)
+    edge_zone = bg_dilated & (~bg_mask) & edge_green_hue
 
     alpha = np.where(bg_mask, 0.0, 255.0)
     alpha = np.where(
-        edge_zone & (green_excess > 10.0),
-        np.clip(255.0 * (1.0 - (green_excess - 10.0) / 40.0), 0.0, 255.0),
+        edge_zone & (green_excess > 15.0),
+        np.clip(255.0 * (1.0 - (green_excess - 15.0) / 45.0), 0.0, 255.0),
         alpha,
     )
 
@@ -109,26 +136,6 @@ def remove_green_bg_bgr(
     g_new = np.where(despill_mask, max_rb, g)
 
     return np.clip(np.stack([r, g_new, b, alpha], axis=-1), 0, 255).astype(np.uint8)
-
-
-def extract_largest_character_crop(rgba: np.ndarray) -> np.ndarray:
-    """Crop tightly around the character while ignoring stray 1-2px noise."""
-    opaque = rgba[:, :, 3] > 20
-    # Remove tiny isolated specks (< 30 px) before computing bounding box
-    labeled, num_features = ndimage.label(opaque)
-    if num_features > 1:
-        sizes = ndimage.sum(opaque, labeled, range(1, num_features + 1))
-        clean_opaque = np.zeros_like(opaque)
-        for idx, sz in enumerate(sizes, start=1):
-            if sz >= 30:
-                clean_opaque |= labeled == idx
-        if clean_opaque.any():
-            opaque = clean_opaque
-
-    ys, xs = np.where(opaque)
-    if len(ys) == 0:
-        return rgba
-    return rgba[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
 
 
 def choose_grid(n_frames: int) -> tuple[int, int]:
@@ -149,13 +156,17 @@ def process_videos(
     output_dir: Path,
     default_frames: int = 12,
     overrides: dict[str, int] | None = None,
-    green_threshold: float = 45.0,
+    green_threshold: float = 55.0,
     keep_watermark_corner: bool = False,
+    mode: str = "auto",
+    trim: bool = False,
     make_zip: bool = True,
 ) -> Path:
     overrides = overrides or {}
-    all_crops: dict[str, list[np.ndarray]] = {}
-    global_max_w, global_max_h = 0, 0
+    all_rgba_frames: dict[str, list[np.ndarray]] = {}
+
+    global_ymin, global_ymax = 10**9, -1
+    global_xmin, global_xmax = 10**9, -1
 
     for vpath in video_paths:
         name = sanitize_name(vpath.name)
@@ -175,42 +186,65 @@ def process_videos(
         if not raw_frames:
             raise RuntimeError(f"No frames read from video: {vpath}")
 
-        loop_end = detect_loop_end(raw_frames)
-        indices = np.linspace(0, loop_end, n_frames, endpoint=False).round().astype(int)
+        if mode == "one-shot":
+            end_idx, is_loop = len(raw_frames) - 1, False
+        elif mode == "loop":
+            end_idx, _ = detect_loop_end(raw_frames, loop_mae_threshold=999.0)
+            is_loop = True
+        else:
+            end_idx, is_loop = detect_loop_end(raw_frames)
 
-        crops = []
+        if is_loop:
+            indices = np.linspace(0, end_idx, n_frames, endpoint=False).round().astype(int)
+        else:
+            indices = np.linspace(0, end_idx, n_frames, endpoint=True).round().astype(int)
+
+        rgba_list = []
         for idx in indices:
             rgba = remove_green_bg_bgr(
                 raw_frames[idx],
                 green_threshold=green_threshold,
                 mask_bottom_right_watermark=not keep_watermark_corner,
             )
-            crop = extract_largest_character_crop(rgba)
-            ch, cw = crop.shape[:2]
-            global_max_w = max(global_max_w, cw)
-            global_max_h = max(global_max_h, ch)
-            crops.append(crop)
+            rgba_list.append(rgba)
 
-        all_crops[name] = crops
-        print(f"[{name}] {len(crops)} frames sampled from 0..{loop_end} (of {len(raw_frames)} total)")
+            if trim:
+                ys, xs = np.where(rgba[:, :, 3] > 10)
+                if len(ys) > 0:
+                    global_ymin = min(global_ymin, int(ys.min()))
+                    global_ymax = max(global_ymax, int(ys.max()))
+                    global_xmin = min(global_xmin, int(xs.min()))
+                    global_xmax = max(global_xmax, int(xs.max()))
 
-    # Round universal cell size up to multiples of 16 with generous padding
-    cell_w = ((global_max_w + 48 + 15) // 16) * 16
-    cell_h = ((global_max_h + 32 + 15) // 16) * 16
-    bottom_pad = 16
-    print(f"Universal sprite cell size: {cell_w} x {cell_h}")
+        all_rgba_frames[name] = rgba_list
+        mode_str = "loop" if is_loop else "one-shot"
+        print(f"[{name}] {len(rgba_list)} frames ({mode_str}) sampled from 0..{end_idx} (of {len(raw_frames)} total)")
+
+    sample_h, sample_w = next(iter(all_rgba_frames.values()))[0].shape[:2]
+    if trim and global_ymax >= global_ymin and global_xmax >= global_xmin:
+        pad = 16
+        y1 = max(0, global_ymin - pad)
+        y2 = min(sample_h, global_ymax + 1 + pad)
+        x1 = max(0, global_xmin - pad)
+        x2 = min(sample_w, global_xmax + 1 + pad)
+    else:
+        y1, y2, x1, x2 = 0, sample_h, 0, sample_w
+
+    cell_w = x2 - x1
+    cell_h = y2 - y1
+    print(f"Output sprite frame size: {cell_w} x {cell_h} (original motion preserved)")
 
     output_dir.mkdir(parents=True, exist_ok=True)
     guide_lines = [
         "Unreal Engine (Paper2D) Sprite Pack",
         "===================================",
-        f"Universal Cell Size: {cell_w} x {cell_h} px (bottom-center aligned)",
+        f"Frame Size: {cell_w} x {cell_h} px (original frame positions & motion preserved)",
         "",
         "Animations:",
     ]
 
-    for name, crops in all_crops.items():
-        n_frames = len(crops)
+    for name, rgba_list in all_rgba_frames.items():
+        n_frames = len(rgba_list)
         cols, rows = choose_grid(n_frames)
 
         anim_dir = output_dir / name
@@ -219,31 +253,19 @@ def process_videos(
         ind_dir.mkdir(parents=True, exist_ok=True)
         sheet_dir.mkdir(parents=True, exist_ok=True)
 
-        aligned_frames = []
-        for crop in crops:
-            ch, cw = crop.shape[:2]
-            upper_h = max(1, int(ch * 0.35))
-            _, ux = np.where(crop[:upper_h, :, 3] > 20)
-            anchor_x = float(ux.mean()) if len(ux) > 0 else cw / 2.0
-
-            paste_x = int(round((cell_w // 2) - anchor_x))
-            paste_y = cell_h - bottom_pad - ch
-            paste_x = max(0, min(cell_w - cw, paste_x))
-            paste_y = max(0, min(cell_h - ch, paste_y))
-
-            cell = Image.new("RGBA", (cell_w, cell_h), (0, 0, 0, 0))
-            cell.paste(Image.fromarray(crop, "RGBA"), (paste_x, paste_y))
-            aligned_frames.append(cell)
-
-        for idx, frame_img in enumerate(aligned_frames, start=1):
+        pil_frames = []
+        for idx, rgba in enumerate(rgba_list, start=1):
+            sliced = rgba[y1:y2, x1:x2]
+            frame_img = Image.fromarray(sliced, "RGBA")
             frame_img.save(ind_dir / f"{name}_{idx:02d}.png")
+            pil_frames.append(frame_img)
 
         sheet_w = cols * cell_w
         sheet_h = rows * cell_h
         sheet = Image.new("RGBA", (sheet_w, sheet_h), (0, 0, 0, 0))
         tp_frames = {}
 
-        for idx, frame_img in enumerate(aligned_frames):
+        for idx, frame_img in enumerate(pil_frames):
             r_i = idx // cols
             c_i = idx % cols
             px, py = c_i * cell_w, r_i * cell_h
@@ -254,7 +276,7 @@ def process_videos(
                 "trimmed": False,
                 "spriteSourceSize": {"x": 0, "y": 0, "w": cell_w, "h": cell_h},
                 "sourceSize": {"w": cell_w, "h": cell_h},
-                "pivot": {"x": 0.5, "y": 1.0},
+                "pivot": {"x": 0.5, "y": 0.5},
             }
 
         sheet_filename = f"{name}_{cols}x{rows}.png"
@@ -265,7 +287,7 @@ def process_videos(
                     "frames": tp_frames,
                     "meta": {
                         "app": "video_to_ue_sprites",
-                        "version": "1.0",
+                        "version": "1.4",
                         "image": sheet_filename,
                         "format": "RGBA8888",
                         "size": {"w": sheet_w, "h": sheet_h},
@@ -306,14 +328,30 @@ def process_videos(
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Convert green-screen character videos into Unreal Engine Paper2D sprites."
+        description="Remove green background from character videos and export Unreal Engine Paper2D sprites."
     )
     parser.add_argument("videos", nargs="*", help="Input .mp4 video file(s)")
     parser.add_argument("--input-dir", type=Path, help="Folder containing .mp4 videos")
     parser.add_argument(
         "--output", type=Path, default=Path("ue_sprites_output"), help="Output folder name"
     )
-    parser.add_argument("--frames", type=int, default=12, help="Default frames per loop (default: 12)")
+    parser.add_argument("--frames", type=int, default=12, help="Default frames per animation (default: 12)")
+    mode_grp = parser.add_mutually_exclusive_group()
+    mode_grp.add_argument(
+        "--one-shot",
+        action="store_true",
+        help="Force full-video sampling (for non-looping actions)",
+    )
+    mode_grp.add_argument(
+        "--loop",
+        action="store_true",
+        help="Force loop detection",
+    )
+    parser.add_argument(
+        "--trim",
+        action="store_true",
+        help="Trim shared empty transparent margins across all frames (preserves relative motion)",
+    )
     parser.add_argument(
         "--override",
         action="append",
@@ -323,8 +361,8 @@ def main():
     parser.add_argument(
         "--green-threshold",
         type=float,
-        default=45.0,
-        help="Chroma-key green excess threshold (default: 45.0)",
+        default=55.0,
+        help="Chroma-key green excess threshold (default: 55.0)",
     )
     parser.add_argument(
         "--keep-watermark-corner",
@@ -348,6 +386,8 @@ def main():
         k, v = item.split("=", 1)
         overrides[k.strip()] = int(v.strip())
 
+    mode = "one-shot" if args.one_shot else ("loop" if args.loop else "auto")
+
     process_videos(
         video_paths=video_paths,
         output_dir=args.output,
@@ -355,6 +395,8 @@ def main():
         overrides=overrides,
         green_threshold=args.green_threshold,
         keep_watermark_corner=args.keep_watermark_corner,
+        mode=mode,
+        trim=args.trim,
         make_zip=not args.no_zip,
     )
 
