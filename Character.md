@@ -26,3 +26,15 @@ Rich Bratz who got all the money in the world but got a weakness of that he is a
 
 
 
+Corrector number 6
+tix numberorrectCo
+The prank Next This character got one of the chaotic and clumsy mind in the whole game he can make the best use of the available resources at a particular game scene and can think of different variety ways to Like make the People around him get mad or get somehow hurted but the dude is a little unstable with mentally so many a times his pranks get played on himself only and he get hurt in the process so the character when transforming into him would need to make sure that the plan that his mind has made through his body is actually correctly viable for the particular situation like when we can say in an example there is water and electricity wire present in the scene nearby and he puts water on the floor and dues the live wire onto the water so the corrector needs to make sure that at that particular time the corrector isn't standing in the water or something like that so that he doesn't get electrocuted by himself And the person has got some resistance to some type of attacks like electricity or something because he is a prankster so he must have gotten into many incidents in the past time so he has got an immunity to it but he is having fragile bone structure so direct hit by a human causes his power or stamina hp to degrade by say 5X more than a normal person 
+
+
+Correct number seven 
+Correct number 7
+So now we are moving towards another and here's the correct number 7 of the week and he got the power of the Hulk and the beast from the MCU and the X men universe so what would happen is the character the hero or power gameplay can switch between this person who is being infected or got into the radiation of an zv rays due to which he gets mutated to its whole body and the more attacks he takes on and the more angry he gets the more uncontrollable the Character des Balki Baka Baka gets so now when the bulky Baka Baka gets too angry then he would sort of take an over red takeover through the body and go on a rampage and kill everybody else and the hero can't switch from that body to again to play the game so the game gets over at that point for the hero and he has to go again to the starting point of that checkpoint he could have saved or whatever we are doing To make for this game likewis
+
+correcor number eight
+musky mouse 
+ bros a mouse , caan go to  stealth missions,is a pet of heros best friend so ,he hero needs to bring him back w ithout getting injured else the best friend gonna kill him 
