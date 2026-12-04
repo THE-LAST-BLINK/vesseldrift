@@ -38,3 +38,15 @@ So now we are moving towards another and here's the correct number 7 of the week
 correcor number eight
 musky mouse 
  bros a mouse , caan go to  stealth missions,is a pet of heros best friend so ,he hero needs to bring him back w ithout getting injured else the best friend gonna kill him 
+
+Number 9
+tneNumbe
+We got Raju Rastogi the fattiest man on Earth Bro got skills from an extremely skilled thief who is really well in his craft But due to lack of exercise and all that brew has gotten fat to the core of the Earth so now he can open any door gateway be digital or be it that traditional lock one he can break into any of the vault do anything but the thing is he got the lowest of the stats in running he can't Hide or sneak in in any place so like he's a character who can open the gate for you but can't do anything else likewise so he's the type of guy you'd need for just opening the gate I feel 
+
+
+Corrector #10
+tmberorCorrec
+The hypnotist So there is a limit to how many courses he can hypnotise based upon the skill level he has attained at the present and then he can like hypnotise some characters to an extent and make them do some sort of things likewise or like when entering into an abandoned station or the goons area he can control some of the goons to let him pass through without getting notice but if its limit reaches or there would be a time limit based on the control of the hypnotics the percenters and the number of commands he can give to a particular person before he gets his consciousness back into his mind so before that he needs to finish off the task and go to the next place and if he gets caught in between then it came over and the game restarts again
+
+
+
